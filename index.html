@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PT Center</title><meta name="theme-color" content="#0E7C86">
+<title>PT Center</title><meta name="theme-color" content="#0E7C86"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><script src="config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#12303A;--mut:#5C7681;--bg:#F3F8F9;--card:#fff;--line:#D5E3E7;--teal:#0E7C86;--tealbg:#E1F3F4;--amber:#B86E00;--amberbg:#FFF1D6;--vio:#5B45B0;--viobg:#ECE8FA;--grn:#2E7D4F;--grnbg:#E1F3E8;--rose:#C23B4A;--rosebg:#FBE5E8}
@@ -41,25 +41,26 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 .tl .it{margin-bottom:12px}.muted{color:var(--mut);font-size:13px}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
 .bar{background:var(--line);border-radius:6px;height:10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--grn)}
-.itabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}
+.itabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
 .itabs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;min-height:58px;font-size:11px;font-weight:600;background:#fff;border:1.5px solid var(--line)}
 .itabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .itabs .t-ov,.itabs .t-as{color:var(--teal)}.itabs .t-se{color:var(--amber)}.itabs .t-pl{color:var(--vio)}.itabs .t-pr{color:var(--grn)}.itabs .t-ho{color:var(--rose)}
-.itabs button.on{color:#fff;border-color:transparent}
+.itabs .t-im{color:#1F6FB2}.itabs .t-pf{color:#B0447A}.itabs button.on{color:#fff;border-color:transparent}.t-im.on{background:#1F6FB2}.t-pf.on{background:#B0447A}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:156px;border-radius:18px;color:#fff;padding:14px;text-align:center;border:0}
 .tile svg{width:54px;height:54px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tile b{font-family:Raleway,system-ui,sans-serif;font-size:18px}.tile small{font-size:12px;font-weight:400;opacity:.92}
-.tile.wide{grid-column:span 2;min-height:120px}.c1{background:#0E7C86}.c2{background:#2E7D4F}.c3{background:#5B45B0}.c4{background:#9A5B00}.c5{background:#35525C}
+.tile.wide{grid-column:span 2;min-height:120px}.c1{background:#0E7C86}.c2{background:#2E7D4F}.c3{background:#5B45B0}.c4{background:#9A5B00}.c5{background:#35525C}.c6{background:#8A3B6B}.itabs .t-bl{color:#2E7D4F}.t-bl.on{background:#2E7D4F}
+.btnlink{display:block;text-align:center;padding:13px;border-radius:8px;background:#25D366;color:#053;font-weight:600;text-decoration:none;margin-top:12px}
 @media (prefers-reduced-motion:no-preference){.card{transition:box-shadow .2s}}
 </style></head><body>
-<header><div><h1>PT Center</h1><small id="who"></small></div><button class="alt" id="out" style="display:none;padding:8px 12px;min-height:36px">Switch doctor</button></header>
-<main id="app"></main>
+<header><div style="display:flex;gap:10px;align-items:center"><img id="logo" alt="" style="width:36px;height:36px;border-radius:9px;object-fit:cover;display:none"><div><h1 id="cname">PT Center</h1><small id="who"></small></div></div><div style="display:flex;gap:6px"><button class="alt" id="lockb" aria-label="Lock screen" style="display:none;padding:8px 11px;min-height:36px">🔒</button><button class="alt" id="out" style="display:none;padding:8px 12px;min-height:36px">Switch doctor</button></div></header>
+<div id="banner"></div><main id="app"></main>
 <nav id="nav" style="display:none"></nav>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc as fdoc,setDoc,getDoc,getDocFromCache,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc as fdoc,setDoc,getDoc,getDocFromCache,onSnapshot,writeBatch,deleteDoc,query,orderBy,limit,getDocs} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const X=(ex,rom,st,g,a,n)=>({ex,rom,st,g,a,n:n||[]});
 const NOG='No condition-specific CPG verified. Evidence-based summary';
 const NECK='APTA/AOPT Neck Pain CPG, Revision 2017 (JOSPT)',LBP='AOPT Low Back Pain CPG, Revision 2021 (JOSPT)',RCG='Rotator Cuff Tendinopathy CPG (JOSPT, April 2025), supported by APTA and AOPT',LAT='Lateral Elbow Pain and Muscle Function Impairments CPG (JOSPT, Dec 2022)',CTG='AOPT Carpal Tunnel Syndrome CPG (2019, JOSPT)',HOA='Hip Pain and Mobility Deficits: Hip Osteoarthritis, Revision 2025 (APTA/AOPT)',KLS='AOPT Knee Ligament Sprain CPG, Revision 2017 (JOSPT)',MEN='AOPT Meniscal and Articular Cartilage Lesions CPG (2018)',PFP='AOPT Patellofemoral Pain CPG (2019, JOSPT)',ACH='AOPT Achilles Tendinopathy CPG, Revision 2018 (JOSPT)',HEL='AOPT Heel Pain (Plantar Fasciitis) CPG, Revision 2023 (JOSPT)',ANK='AOPT Ankle Ligament Sprains CPG, Revision 2021 (from memory, verify)',TKA='APTA Total Knee Arthroplasty CPG, Revision 2026',HFX='PT Management of Older Adults With Hip Fracture CPG (JOSPT 2021, from memory, verify)',PGP='Pelvic Girdle Pain in the Antepartum Population CPG (APTA)',FSG='AOPT Adhesive Capsulitis CPG (2013). Check for a newer revision';
@@ -148,12 +149,20 @@ other:{n:'Other (general MSK)',rf:'Unexplained weight loss, fever, night pain, p
 'Muscle strain (quadriceps / calf)':X(['Isometric hold','Gentle stretching','Progressive resistance exercise','Single-leg balance','Walking progression'],KR.concat(['Dorsiflexion','Plantarflexion']),["Palpation of painful site","Resisted contraction pain","Passive stretch pain","Calf squeeze (Thompson)"],NOG,['Pain-guided early mobilization','Progressive loading','Gradual return to activity','Load management education'],['Severe swelling or a palpable defect: refer for imaging']),
 'Post-fracture rehabilitation (general)':X(['Active ROM of nearby joints','Isometric strengthening','Edema control (elevation)','Progressive strengthening','Gait or functional training'],[],["Neurovascular check","Edema measurement","Weight-bearing status per surgeon","CRPS sign screen"],NOG,["Follow the surgeon's protocol and restrictions",'Edema control and early ROM','Progressive strengthening and function','CRPS awareness'])}}};
 REG.custom={n:'Other region',rf:'Screen for red flags using clinical judgment.',dx:{}};
-const cfg={apiKey:"AIzaSyBXVkwSNUY-tWTQdktd0542shIyUmV4nY0",authDomain:"pt-center-1ae12.firebaseapp.com",projectId:"pt-center-1ae12",storageBucket:"pt-center-1ae12.firebasestorage.app",messagingSenderId:"805151686903",appId:"1:805151686903:web:2500ba33b2d4213ed9d3f2"};
+const CFG=Object.assign({centerName:'PT Center',logoUrl:'icon-192.png',themeColor:'#0E7C86',whatsapp:'',centerId:'main',firebase:{apiKey:"AIzaSyBXVkwSNUY-tWTQdktd0542shIyUmV4nY0",authDomain:"pt-center-1ae12.firebaseapp.com",projectId:"pt-center-1ae12",storageBucket:"pt-center-1ae12.firebasestorage.app",messagingSenderId:"805151686903",appId:"1:805151686903:web:2500ba33b2d4213ed9d3f2"}},window.PT_CONFIG||{});
+const cfg=CFG.firebase;
+(function(){const r=document.documentElement.style;r.setProperty('--teal',CFG.themeColor);r.setProperty('--tealbg','color-mix(in srgb,'+CFG.themeColor+' 14%,#fff)');
+ document.title=CFG.centerName;const n=document.getElementById('cname');if(n)n.textContent=CFG.centerName;const l=document.getElementById('logo');if(l&&CFG.logoUrl){l.src=CFG.logoUrl;l.style.display='block'}
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=CFG.themeColor;
+ const base=new URL('./',location.href).href;
+ const mf={name:CFG.centerName,short_name:CFG.centerName.slice(0,12),start_url:base,scope:base,display:'standalone',background_color:'#F3F8F9',theme_color:CFG.themeColor,icons:[{src:new URL('icon-192.png',base).href,sizes:'192x192',type:'image/png'},{src:new URL('icon-512.png',base).href,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+ try{const k=document.querySelector('link[rel=manifest]');k.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
 const app=initializeApp(cfg),auth=getAuth(app);
 const fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()}),ignoreUndefinedProperties:true});
-const C=n=>collection(fs,'centers','main',n),D=(n,id)=>fdoc(fs,'centers','main',n,id);
+const C=n=>collection(fs,'centers',CFG.centerId,n),D=(n,id)=>fdoc(fs,'centers',CFG.centerId,n,id);
 let lx=0;try{lx=+localStorage.getItem('ptexp')||0}catch(e){}
-let db={staff:{},patients:{},entries:{},lastExport:lx};
+let db={staff:{},patients:{},entries:{},pay:{},bill:{},exp:{},comm:null,feat:null,lastExport:lx};
 let doc=null,role=null,user=null,AS='loading',settingUp=false,unsub=[],pend={p:false,e:false};
 let S={v:'list',pid:null,pt:'ov',q:''};
 const save=()=>{try{localStorage.setItem('ptexp',db.lastExport)}catch(e){}};
@@ -165,22 +174,24 @@ const fmt=t=>new Date(t).toLocaleString([], {day:'numeric',month:'short',hour:'2
 const day=t=>new Date(t).toDateString();
 const ents=pid=>Object.values(db.entries).filter(e=>e.pid===pid).sort((a,b)=>a.ts-b.ts);
 const P=()=>db.patients[S.pid];
-function go(v,pid,pt){S.v=v;if(pid)S.pid=pid;if(pt)S.pt=pt;render();scrollTo(0,0)}
-const NI={menu:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',new:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',list:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',today:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',sync:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>'};
+function go(v,pid,pt){S.hed=0;S.v=v;if(pid)S.pid=pid;if(pt)S.pt=pt;render();scrollTo(0,0)}
+const NI={fin:'<path d=\"M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4\"/><path d=\"M4 6v12c0 1.1.9 2 2 2h14v-4\"/><path d=\"M18 12a2 2 0 0 0 0 4h4v-4Z\"/>',menu:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',new:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>',list:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',today:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',sync:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>'};
 const nico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${NI[k]}</svg>`;
-function hdr(){$('#who').textContent=doc?('Dr. '+doc+' · '+(pend.p||pend.e?'⏳ waiting to sync':'✅ synced')+(navigator.onLine?'':' · offline')):'Sign in';$('#out').style.display=user?'':'none'}
-function render(){
- hdr();
- const nav=$('#nav');
- if(!doc){nav.style.display='none';return $('#app').innerHTML=login()}
- nav.style.display='flex';
+const RL={manager:'Manager',doctor:'Doctor',trainee:'Trainee',reception:'Reception'};
+function hdr(){$('#who').textContent=doc?((role==='doctor'?'Dr. ':'')+doc+' · '+(RL[role]||'')+' · '+(pend.p||pend.e?'⏳ waiting to sync':'✅ synced')+(navigator.onLine?'':' · offline')):'Sign in';$('#out').style.display=user?'':'none';$('#lockb').style.display=user&&doc?'':'none'}
+function render(){hdr();const nav=$('#nav'),bn=$('#banner');
+ if(!doc){nav.style.display='none';bn.innerHTML='';return $('#app').innerHTML=login()}
+ if(locked()){nav.style.display='none';bn.innerHTML='';return $('#app').innerHTML=lockScreen()}
+ nav.style.display='flex';bn.innerHTML=banner();
  const tabs=[['menu','','Home'],['list','','Patients'],['search','','Search'],['today','','Today'],['sync','','Settings']];
  const cur=S.v==='file'||S.v==='new'?'list':S.v;
  nav.innerHTML=tabs.map(t=>`<button class="${cur===t[0]?'on':''}" onclick="go('${t[0]}')">${nico(t[0])}${t[2]}</button>`).join('');
- $('#app').innerHTML=({menu,list,search,today,sync,new:newP,file})[S.v]();
+ if(S.v==='new'&&role==='trainee')S.v='menu';
+ $('#app').innerHTML=({menu,list,search,today,sync,fin,new:newP,file})[S.v]();
  if(S.v==='search'){const i=$('#q');i.focus();i.setSelectionRange(99,99)}
 }
-$('#out').onclick=()=>doOut();
+
+$('#out').onclick=()=>switchDoc();$('#lockb').onclick=()=>lockNow();
 /* LOGIN */
 function login(){
  if(AS==='loading')return `<div class="empty">Loading…</div>`;
@@ -188,52 +199,59 @@ function login(){
  return `<div class="card"><h3>Sign in</h3><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><button class="full" onclick="doIn()">Sign in</button></div>
  <div class="card"><h3>First time? Set up the center</h3><p class="muted">The manager does this once. Other doctors get their accounts from the manager.</p><label>Your name</label><input id="sn"><label>Email</label><input id="se" type="email"><label>Password (6+ characters)</label><input id="sp" type="password"><button class="full alt" onclick="doSetup()">Create manager account</button></div>`}
 /* LIST + SEARCH */
-function row(p){const es=ents(p.id),last=es[es.length-1],n=es.filter(e=>e.type==='session').length;
+function row(p){const es=ents(p.id),last=es[es.length-1],n=es.filter(isSess).length;
  return `<button class="pt" onclick="go('file','${p.id}','ov')"><b>${esc(p.name)}</b><small>${esc(dxn(p)||'No diagnosis yet')}${p.region?' · '+rgn(p):''}</small>
- <span class="tag te">${n}/${p.total||'?'} sessions</span>${last?`<span class="tag am">last: ${esc(last.doctor)}, ${fmt(last.ts)}</span>`:''}</button>`}
+ ${role==='reception'?`<span class="tag te">${esc(p.phone||'No phone')}</span>`:`<span class="tag te">${n}/${p.total||'?'} sessions</span>`}${alertTag(p)}${last?`<span class="tag am">last: ${esc(last.doctor)}, ${fmt(last.ts)}</span>`:''}</button>`}
 function menu(){const n=Object.keys(db.patients).length,t=Object.values(db.entries).filter(e=>day(e.ts)===day(Date.now())).length;
  const T=(k,ic,cl,label,sub,w)=>`<button class="tile ${cl}${w?' wide':''}" onclick="go('${k}')">${nico(ic)}<b>${label}</b><small>${sub}</small></button>`;
- return `<h2 style="margin:4px 2px 12px">Hello, Dr. ${esc(doc)}</h2><div class="tiles">${T('new','new','c1','New patient','Open a new file')}${T('list','list','c2','Patients',n+' files')}${T('search','search','c3','Search','Name, phone or diagnosis')}${T('today','today','c4','Today',t+' entries today')}${T('sync','sync','c5','Settings','Sync, backup and team',1)}</div>`}
+ return `<h2 style="margin:4px 2px 12px">Hello, ${role==='doctor'?'Dr. ':''}${esc(doc)}</h2><div class="tiles">${role==='trainee'?'':T('new','new','c1','New patient','Open a new file')}${T('list','list','c2','Patients',n+' files')}${T('search','search','c3','Search','Name, phone or diagnosis')}${T('today','today','c4','Today',(role==='reception'?'Renewals and check-in':t+' entries today'))}${role==='manager'&&(feat('fin')||feat('comm'))?T('fin','fin','c6','Finance','Income, expenses and commission',1):''}${T('sync','sync','c5','Settings','Sync, backup and team',1)}</div>`}
 function list(){const ps=Object.values(db.patients).sort((a,b)=>(b.upd||0)-(a.upd||0));
  const warn=role==='manager'&&Date.now()-db.lastExport>6048e5&&Object.keys(db.patients).length?`<div class="warn">No backup file in the last 7 days. Open Settings to export one.</div>`:'';
- return warn+`<button class="full" style="margin:0 0 12px" onclick="go('new')">+ New patient</button>`+(ps.length?ps.map(row).join(''):`<div class="empty">No patients yet. Add the first one.</div>`)}
+ return warn+(role==='trainee'?'':`<button class="full" style="margin:0 0 12px" onclick="go('new')">+ New patient</button>`)+(ps.length?ps.map(row).join(''):`<div class="empty">No patients yet. Add the first one.</div>`)}
 function search(){const q=S.q.toLowerCase();const ps=Object.values(db.patients).filter(p=>!q||[p.name,p.phone,dxn(p)].join(' ').toLowerCase().includes(q));
  return `<input id="q" placeholder="Search by name, phone, or diagnosis" value="${esc(S.q)}" oninput="S.q=this.value;render()" style="margin-bottom:12px"><p class="muted">${ps.length} file(s). All doctors and trainees can open any file.</p>`+(ps.length?ps.map(row).join(''):`<div class="empty">No match. Check the spelling or search by phone.</div>`)}
 /* NEW PATIENT */
-function newP(){return `<div class="card"><h3>New patient</h3>${pform({})}<button class="full" onclick="savePt()">Save patient</button></div>`}
-function pform(p){const rc=p.region==='custom',dO=p.dx==='Other';return `<label>Full name</label><input id="f_n" value="${esc(p.name)}"><div class="row"><div><label>Age</label><input id="f_a" inputmode="numeric" value="${esc(p.age)}"></div><div><label>Sex</label><select id="f_s"><option${p.sex==='F'?' selected':''}>F</option><option${p.sex==='M'?' selected':''}>M</option></select></div></div>
+function newP(){return `<div class="card"><h3>New patient</h3>${pform({},role==='reception')}<button class="full" onclick="savePt()">Save patient</button></div>`}
+function pform(p,lite){const rc=p.region==='custom',dO=p.dx==='Other';return `<label>Full name</label><input id="f_n" value="${esc(p.name)}"><div class="row"><div><label>Age</label><input id="f_a" inputmode="numeric" value="${esc(p.age)}"></div><div><label>Sex</label><select id="f_s"><option${p.sex==='F'?' selected':''}>F</option><option${p.sex==='M'?' selected':''}>M</option></select></div></div>
 <label>Phone</label><input id="f_p" inputmode="tel" value="${esc(p.phone)}">
-<label>Region</label><select id="f_r" onchange="dxOpts()"><option value="">Select</option>${Object.entries(REG).filter(([k])=>k!=='custom').map(([k,r])=>`<option value="${k}"${p.region===k?' selected':''}>${r.n}</option>`).join('')}<option value="custom"${rc?' selected':''}>Other region (type it)</option></select>
+${lite?'':`<label>Region</label><select id="f_r" onchange="dxOpts()"><option value="">Select</option>${Object.entries(REG).filter(([k])=>k!=='custom').map(([k,r])=>`<option value="${k}"${p.region===k?' selected':''}>${r.n}</option>`).join('')}<option value="custom"${rc?' selected':''}>Other region (type it)</option></select>
 <div id="f_rw" style="${rc?'':'display:none'}"><label>Region name</label><input id="f_rn" value="${esc(p.regionName)}" placeholder="e.g., Jaw, Chest wall, Pelvis"></div>
 <label>Diagnosis</label><select id="f_d" onchange="togDx()">${dxList(p.region,p.dx)}</select>
-<div id="f_dw" style="${dO?'':'display:none'}"><label>Diagnosis name</label><input id="f_dn" value="${esc(p.dxName)}" placeholder="Type the diagnosis"></div>
+<div id="f_dw" style="${dO?'':'display:none'}"><label>Diagnosis name</label><input id="f_dn" value="${esc(p.dxName)}" placeholder="Type the diagnosis"></div>`}
 <label>Planned sessions</label><input id="f_t" inputmode="numeric" value="${esc(p.total||12)}">`}
 function dxList(r,sel){if(!r)return '<option value="">Select region first</option>';return '<option value="">Select diagnosis</option>'+Object.keys(REG[r]?.dx||{}).map(d=>`<option${d===sel?' selected':''}>${esc(d)}</option>`).join('')+`<option value="Other"${sel==='Other'?' selected':''}>Other (type it)</option>`}
 function dxOpts(){const r=$('#f_r').value;$('#f_d').innerHTML=dxList(r);$('#f_rw').style.display=r==='custom'?'':'none';togDx()}
 function togDx(){$('#f_dw').style.display=$('#f_d').value==='Other'?'':'none'}
 function savePt(id){const n=$('#f_n').value.trim();if(!n)return alert('Enter the patient name');
- const old=id?db.patients[id]:null,pid=id||uid(),r=$('#f_r').value,d=$('#f_d').value;
- db.patients[pid]={...(old||{prog:{},by:doc,created:Date.now()}),id:pid,name:n,age:$('#f_a').value,sex:$('#f_s').value,phone:$('#f_p').value,region:r,regionName:$('#f_rn').value.trim(),dx:d,dxName:$('#f_dn').value.trim(),total:+$('#f_t').value||0,upd:Date.now()};
- if(old&&old.dx!==d)db.patients[pid].prog={};
- wp(db.patients[pid]);go('file',pid,'ov')}
+ const old=id?db.patients[id]:null,pid=id||uid(),lite=!$('#f_r');
+ const base={...(old||{prog:{},by:doc,created:Date.now()}),id:pid,name:n,age:$('#f_a').value,sex:$('#f_s').value,phone:$('#f_p').value,total:+$('#f_t').value||0,upd:Date.now()};
+ if(!lite){const r=$('#f_r').value,d=$('#f_d').value;Object.assign(base,{region:r,regionName:$('#f_rn').value.trim(),dx:d,dxName:$('#f_dn').value.trim()});if(old&&old.dx!==d)base.prog={}}
+ else if(!old)Object.assign(base,{region:'',dx:''});
+ db.patients[pid]=base;wp(base);aud(old?'patient_update':'patient_create','patient:'+pid,n);go('file',pid,'ov')}
 /* FILE */
-const IC={ov:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',as:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',se:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',pl:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/>',pr:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',ho:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'};
+const IC={ov:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',as:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',se:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',pl:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/>',pr:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',bl:'<path d=\"M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4\"/><path d=\"M4 6v12c0 1.1.9 2 2 2h14v-4\"/><path d=\"M18 12a2 2 0 0 0 0 4h4v-4Z\"/>',im:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/>',pf:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',ho:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 const SECI=['📋','🏋️','⚖️','🤲','➕'];
-function file(){const p=P();if(!p)return go('list');const es=ents(p.id),n=es.filter(e=>e.type==='session').length;
- const rf=p.region?`<div class="warn"><b>Red flags (${rgn(p)}):</b> ${esc(REG[p.region].rf)}</div>`:'';
- const tabs=[['ov','Info'],['as','Assess'],['se','Session'],['pl','Plan'],['pr','Progress'],['ho','Home']];
+function file(){const p=P();if(!p)return go('list');if(!TABS[role].includes(S.pt)||(TF[S.pt]&&!feat(TF[S.pt])))S.pt='ov';const es=ents(p.id),n=es.filter(isSess).length;
+ const rf=p.region&&role!=='reception'?`<div class="warn"><b>Red flags (${rgn(p)}):</b> ${esc(REG[p.region].rf)}</div>`:'';
+ const tabs=[['ov','Info'],['as','Assess'],['im','Imaging'],['se','Session'],['pl','Plan'],['pr','Progress'],['ho','Home'],['pf','Prefs'],['bl','Billing']].filter(t=>TABS[role].includes(t[0])&&(!TF[t[0]]||feat(TF[t[0]])));
  return `<button class="alt" onclick="go('list')" style="margin-bottom:10px">← Back</button><h2 style="margin-bottom:4px">${esc(p.name)}</h2><p class="muted" style="margin:0 0 10px">${esc(dxn(p)||'No diagnosis')} · ${esc(p.age)}y ${esc(p.sex)} · ${esc(p.phone)}</p>
- <div class="bar"><i style="width:${p.total?Math.min(100,n/p.total*100):0}%"></i></div><p class="muted">${n} of ${p.total||'?'} sessions done${p.total?` · ${Math.max(0,p.total-n)} remaining`:''}</p>${rf}
- <div class="itabs" role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${S.pt===t[0]}" aria-label="${t[1]}" class="t-${t[0]} ${S.pt===t[0]?'on':''}" onclick="go('file',null,'${t[0]}')">${ico(t[0])}<span>${t[1]}</span></button>`).join('')}</div>`+({ov,as:assess,se:sess,pl:plan,pr:prog,ho:home})[S.pt]()}
-function ov(){const p=P(),es=ents(p.id),h=[...es].reverse().find(e=>e.type==='session'&&e.handoff);
+ ${role==='reception'?'':`<div class="bar"><i style="width:${p.total?Math.min(100,n/p.total*100):0}%"></i></div><p class="muted">${n} of ${p.total||'?'} sessions done${p.total?` · ${Math.max(0,p.total-n)} remaining`:''}</p>`}${rf}
+ <div class="itabs" role="tablist" style="grid-template-columns:repeat(${Math.min(4,tabs.length)},1fr)">${tabs.map(t=>`<button role="tab" aria-selected="${S.pt===t[0]}" aria-label="${t[1]}" class="t-${t[0]} ${S.pt===t[0]?'on':''}" onclick="go('file',null,'${t[0]}')">${ico(t[0])}<span>${t[1]}</span></button>`).join('')}</div>`+({ov,as:assess,im:imaging,se:sess,pl:plan,pr:prog,ho:home,pf:prefs,bl:bill})[S.pt]()}
+function ov(){const p=P();if(role==='reception')return `<div class="card"><h3>Contact details</h3>${pform(p,1)}<button class="full" onclick="savePt('${p.id}')">Save contact details</button></div>`;const es=ents(p.id),h=[...es].reverse().find(e=>isSess(e)&&e.handoff);
  return (h?`<div class="hand"><b>Handoff from Dr. ${esc(h.doctor)}</b> (${fmt(h.ts)})<br>${esc(h.handoff)}</div>`:'')+
- `<div class="card"><h3>History</h3>${es.length?`<div class="tl">${[...es].reverse().map(e=>`<div class="it"><span class="tag ${e.type==='session'?'am':'te'}">${e.type==='session'?'Session':e.type==='assess'?'Assessment':'Re-assessment'}</span><span class="muted">Dr. ${esc(e.doctor)} · ${fmt(e.ts)}</span><br>${sum(e)} ${e.status?`<span class="tag ${e.status==='Improved'?'gr':e.status==='Worse'?'ro':'te'}">${e.status}</span>`:''}<br>${esc(e.note||'')}</div>`).join('')}</div>`:'<p class="muted">No entries yet.</p>'}</div>
- <div class="card"><h3>Edit patient</h3>${pform(p)}<button class="full alt" onclick="savePt('${p.id}')">Update details</button></div>`}
+ `${prefCard(p)}${feat('hx')?histCard(p):''}<div class="card"><h3>History</h3>${es.length?`<div class="tl">${[...es].reverse().map(e=>`<div class="it"><span class="tag ${e.type==='session'?'am':e.type==='imaging'?'vi':'te'}">${tl(e)}</span><span class="muted">Dr. ${esc(e.doctor)} · ${fmt(e.ts)}</span><br>${sum(e)} ${e.status?`<span class="tag ${e.status==='Improved'?'gr':e.status==='Worse'?'ro':'te'}">${e.status}</span>`:''}<br>${esc(e.note||'')}${acts(e)}</div>`).join('')}</div>`:'<p class="muted">No entries yet.</p>'}</div>
+ ${role==='trainee'?'':`<div class="card"><h3>Edit patient</h3>${pform(p)}<button class="full alt" onclick="savePt('${p.id}')">Update details</button></div>`}${role==='manager'?`<div class="card" style="border-top:5px solid var(--rose)"><h3>Manager only</h3><p class="muted">Deleting removes this patient and all their entries for everyone. It cannot be undone.</p><button class="full" style="background:var(--rose)" onclick="delP('${p.id}')">Delete this patient</button></div>`:''}`}
 const dxn=p=>p.dx==='Other'?(p.dxName||'Other'):p.dx;
 const rgn=p=>p.region==='custom'?(p.regionName||'Other region'):(REG[p.region]?.n||'');
 const prof=p=>{const r=REG[p.region];if(!r)return null;if(p.dx==='Other'){const L=Object.values(r.dx),u=k=>[...new Set(L.flatMap(d=>d[k]))];return {ex:[],rom:u('rom'),st:u('st'),g:'Custom diagnosis. Use clinical judgment and the relevant guideline',a:[],n:[]}}return r.dx[p.dx]||null};
-const sum=e=>{const o=[];if(e.side)o.push('Side: '+e.side);if(e.vas!==''&&e.vas!=null)o.push('VAS '+e.vas+'/10');
+const TABS={manager:['ov','as','im','se','pl','pr','ho','pf','bl'],doctor:['ov','as','im','se','pl','pr','ho','pf'],trainee:['ov','se','pr'],reception:['ov','bl']};
+const PERM={doctor:{edit:1,approve:1},trainee:{sess:1},reception:{reg:1}};
+const can=k=>role==='manager'||!!(PERM[role]&&PERM[role][k]);
+const isSess=e=>e.type==='session'&&e.approval!=='pending';
+const acts=e=>`${e.approval==='pending'?` <span class="tag am">Pending approval</span>${can('approve')?` <button class="alt" style="min-height:32px;padding:4px 10px;font-size:12px" onclick="approve('${e.id}')">Approve</button>`:''}`:''}${role==='manager'?` <button class="alt" style="min-height:32px;padding:4px 10px;font-size:12px" onclick="delE('${e.id}')">Delete</button>`:''}`;
+const tl=e=>({session:'Session',assess:'Assessment',reassess:'Re-assessment',imaging:'Imaging',history:'Medical history'}[e.type]||e.type);
+const sum=e=>{if(e.type==='history')return 'Medical history updated';if(e.type==='imaging')return esc([e.modality,e.imDate,e.area,e.impression?'Impression: '+e.impression:'',e.findings?'Findings: '+e.findings:''].filter(Boolean).join(' · '));const o=[];if(e.side)o.push('Side: '+e.side);if(e.vas!==''&&e.vas!=null)o.push('VAS '+e.vas+'/10');
  if(e.rom&&typeof e.rom==='object'){const r=Object.entries(e.rom).filter(x=>x[1]!=='').map(x=>x[0]+' '+x[1]+'°');if(r.length)o.push('ROM: '+r.join(', '))}else if(e.rom)o.push('ROM '+e.rom+'°');
  if(e.mmt)o.push('MMT '+e.mmt);if(e.romNote)o.push('ROM note: '+e.romNote);if(e.stNote)o.push('Other tests: '+e.stNote);
  const T=v=>Object.entries(e.st||{}).filter(x=>x[1]===v).map(x=>x[0]);
@@ -248,7 +266,7 @@ function assess(){const p=P(),f=prof(p),rom=f?f.rom:[],st=f?f.st:[];
  <label>MMT (muscle and grade, e.g., Quadriceps 4/5)</label><input id="a_m">
  ${st.length?`<h3 style="margin-top:16px">Special tests</h3>${st.map((t,i)=>`<div class="ex" style="justify-content:space-between"><span>${esc(t)}</span><select id="t${i}" style="width:128px"><option value="">Not tested</option><option value="pos">Positive</option><option value="neg">Negative</option></select></div>`).join('')}`:''}
  <label>Other ROM findings (free text)</label><input id="a_rn"><label>Other special tests (free text)</label><input id="a_sn"><label>Findings, goals, notes</label><textarea id="a_n"></textarea><button class="full" onclick="saveE('a')">Save assessment</button></div>`}
-function sess(){return `<div class="card" style="border-top:5px solid var(--amber)"><h3>Session note and feedback</h3>
+function sess(){return `<div class="card" style="border-top:5px solid var(--amber)"><h3>Session note and feedback</h3>${role==='trainee'?'<p class="muted">As a trainee, your note is saved as Pending Approval until a doctor approves it.</p>':''}
  <label>Progress since last session</label><select id="s_s"><option>Improved</option><option>Same</option><option>Worse</option></select>
  <label>Pain VAS today (0-10)</label><input id="s_v" type="number" min="0" max="10" inputmode="decimal">
  <label>Doctor's feedback on progress</label><textarea id="s_n" placeholder="Response to treatment, tolerance, compliance"></textarea>
@@ -258,13 +276,101 @@ function saveE(k){const p=P(),g=i=>$('#'+i)?.value.trim();let e;
  if(k==='a'){const f=prof(p)||{rom:[],st:[]},rom={},st={};f.rom.forEach((m,i)=>{const v=g('r'+i);if(v)rom[m]=v});f.st.forEach((t,i)=>{const v=g('t'+i);if(v)st[t]=v});
   e={type:g('a_t'),side:g('a_s'),vas:g('a_v'),rom,mmt:g('a_m'),st,romNote:g('a_rn'),stNote:g('a_sn'),note:g('a_n')};
   if(e.vas===''&&!Object.keys(rom).length&&!Object.keys(st).length&&!e.mmt&&!e.note&&!e.romNote&&!e.stNote)return alert('Fill at least one field')}
- else{e={type:'session',status:g('s_s'),vas:g('s_v'),note:g('s_n'),handoff:g('s_h')};if(!e.note&&!e.handoff&&e.vas==='')return alert('Add feedback or a handoff note')}
- const id=uid();db.entries[id]={...e,id,pid:p.id,doctor:doc,ts:Date.now()};p.upd=Date.now();we(db.entries[id]);wp(p);go('file',null,'ov')}
+ else{e={type:'session',status:g('s_s'),vas:g('s_v'),note:g('s_n'),handoff:g('s_h')};if(role==='trainee')e.approval='pending';if(!e.note&&!e.handoff&&e.vas==='')return alert('Add feedback or a handoff note')}
+ const id=uid();db.entries[id]={...e,id,pid:p.id,doctor:doc,ts:Date.now()};p.upd=Date.now();we(db.entries[id]);if(role!=='trainee'){syncDone(p);wp(p)}aud('entry_'+e.type,'patient:'+p.id,e.approval||'');go('file',null,'ov')}
 const COMMON_EX=['Core stability (TrA and multifidus)','Core endurance (plank progressions)','Balance training (static, single-leg stance)','Proprioception and neuromuscular training','Aerobic conditioning (walking or cycling)','General strengthening (progressive resistance)','Flexibility and stretching program','Posture and ergonomic training','Gait training','Functional and task-specific training','Hip and gluteal strengthening','Scapular stabilization'];
 const COMMON_TX=['Patient education and reassurance','Joint mobilization','Soft tissue mobilization','Therapeutic ultrasound','TENS / electrotherapy','Heat (hot pack)','Cold (ice)','Kinesiology or rigid taping','Dry needling','Mechanical traction','Orthosis, brace or splint','Pacing and activity modification advice'];
 const SEC=['Guideline-based interventions','Exercises for this diagnosis','Core, balance and general exercise','Manual therapy and modalities','Added by you'];
 function secs(p){const f=prof(p),seen=new Set(),mk=a=>a.filter(x=>!seen.has(x)&&seen.add(x));
  return [[SEC[0],mk(f.a)],[SEC[1],mk(f.ex)],[SEC[2],mk(COMMON_EX)],[SEC[3],mk(COMMON_TX)],[SEC[4],mk(p.custom||[])]]}
+const so=(v,l)=>l.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+const prefCard=p=>p.pref&&(p.pref.goals||p.pref.comfort)?`<div class="hand" style="background:var(--viobg);border-color:var(--vio)"><b>Patient goals and preferences</b>${p.pref.goals?'<br>Goal: '+esc(p.pref.goals):''}${p.pref.comfort?'<br>Comfort: '+esc(p.pref.comfort):''}</div>`:'';
+const CONDS=['Diabetes','Hypertension','Heart disease','Asthma or chest disease','Thyroid disorder','Osteoporosis','Cancer (current or past)','Rheumatoid arthritis or autoimmune disease','Kidney disease','Stroke or neurological disease','Pregnancy','Blood thinners (anticoagulants)','Pacemaker or metal implants'];
+const HF=[['cc','Chief complaint'],['onset','Onset, duration and mechanism of injury'],['surg','Past surgeries'],['meds','Current medications'],['allergy','Allergies'],['prev','Previous injuries or physiotherapy'],['fam','Family history'],['occ','Occupation and daily activity'],['obs','Obstetric and gynecologic history (if relevant)'],['notes','Other notes']];
+function histCard(p){const L=ents(p.id).filter(e=>e.type==='history'),h=L[L.length-1],f=h||{},canE=can('edit');
+ const view=h?`<p>${(f.conds||[]).length?(f.conds||[]).map(c=>`<span class="tag ro">${esc(c)}</span>`).join(''):'<span class="muted">No chronic conditions ticked.</span>'}</p>${HF.concat([['smoke','Smoking']]).filter(x=>f[x[0]]).map(x=>`<p style="margin:6px 0"><b>${x[1]}:</b> ${esc(f[x[0]])}</p>`).join('')}<p class="muted">Updated by ${esc(h.doctor)}, ${fmt(h.ts)}</p>`:'<p class="muted">No medical history recorded yet.</p>';
+ if(!S.hed||!canE)return `<div class="card" style="border-top:5px solid var(--rose)"><h3>Medical history</h3>${view}${canE?`<button class="full alt" onclick="S.hed=1;render()">${h?'Update':'Add'} medical history</button>`:''}</div>`;
+ return `<div class="card" style="border-top:5px solid var(--rose)"><h3>Medical history</h3><label>Chronic conditions and precautions</label>${CONDS.map((c,i)=>`<label class="ex" style="margin:0;color:var(--ink);font-size:14px"><input type="checkbox" id="hc${i}" ${(f.conds||[]).includes(c)?'checked':''}><span>${esc(c)}</span></label>`).join('')}
+ <label>Smoking</label><select id="h_smoke">${so(f.smoke||'Non-smoker',['Non-smoker','Smoker','Ex-smoker'])}</select>
+ ${HF.map(x=>`<label>${x[1]}</label><textarea id="h_${x[0]}" style="min-height:60px">${esc(f[x[0]])}</textarea>`).join('')}
+ <div class="row"><button class="alt full" onclick="S.hed=0;render()">Cancel</button><button class="full" onclick="saveHist()">Save history</button></div></div>`}
+function saveHist(){const p=P(),g=i=>$('#'+i).value.trim(),conds=CONDS.filter((c,i)=>$('#hc'+i).checked),e={type:'history',conds,smoke:g('h_smoke'),note:''};HF.forEach(x=>e[x[0]]=g('h_'+x[0]));
+ const id=uid();db.entries[id]={...e,id,pid:p.id,doctor:doc,ts:Date.now()};p.upd=Date.now();we(db.entries[id]);wp(p);aud('entry_history','patient:'+p.id,'');S.hed=0;render()}
+function prefs(){const p=P(),f=p.pref||{};
+ return `<div class="card" style="border-top:5px solid #B0447A"><h3>Patient preferences</h3>
+ <label>Goals (what the patient wants to get back to)</label><textarea id="pf_g">${esc(f.goals)}</textarea>
+ <label>Best session times</label><input id="pf_t" value="${esc(f.times)}" placeholder="e.g., mornings, after 4 pm">
+ <div class="row"><div><label>Therapist</label><select id="pf_s">${so(f.sex||'No preference',['No preference','Female','Male'])}</select></div><div><label>Language</label><select id="pf_l">${so(f.lang||'Arabic',['Arabic','English','Other'])}</select></div></div>
+ <label>Comfort and concerns (positions, touch, fears)</label><textarea id="pf_c">${esc(f.comfort)}</textarea>
+ <label>Home program format</label><select id="pf_h">${so(f.home||'Printed',['Printed','WhatsApp message','Video demonstration'])}</select>
+ <label>Other notes</label><textarea id="pf_n">${esc(f.notes)}</textarea><button class="full" onclick="savePref()">Save preferences</button></div>`}
+function savePref(){const p=P(),g=i=>$('#'+i).value.trim();p.pref={goals:g('pf_g'),times:g('pf_t'),sex:g('pf_s'),lang:g('pf_l'),comfort:g('pf_c'),home:g('pf_h'),notes:g('pf_n')};p.upd=Date.now();wp(p);alert('Saved')}
+const shrink=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.6))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(f)});
+function imaging(){const p=P(),L=ents(p.id).filter(e=>e.type==='imaging').reverse();
+ return `<div class="card" style="border-top:5px solid #1F6FB2"><h3>New imaging record</h3>
+ <div class="row"><div><label>Type</label><select id="i_m"><option>X-ray</option><option>MRI</option><option>CT</option><option>Ultrasound</option><option>EMG / NCS</option><option>DEXA</option><option>Other</option></select></div><div><label>Date</label><input id="i_d" type="date"></div></div>
+ <label>Area and view</label><input id="i_a" placeholder="e.g., Knee AP and lateral">
+ <label>Findings</label><textarea id="i_f"></textarea><label>Impression (from the report)</label><textarea id="i_i"></textarea>
+ <label>Photo of the film or report (optional)</label><input id="i_p" type="file" accept="image/*">
+ <button class="full" onclick="saveImg()">Save imaging record</button></div>
+ <h3 style="margin:6px 2px 10px">Imaging history</h3>`+(L.length?L.map(e=>`<div class="card"><span class="tag vi">${esc(e.modality)}</span><span class="muted">${esc(e.imDate||fmt(e.ts))} · Dr. ${esc(e.doctor)}</span><br><b>${esc(e.area||'')}</b>${e.findings?'<br>Findings: '+esc(e.findings):''}${e.impression?'<br>Impression: '+esc(e.impression):''}${e.img?`<br><img alt="Imaging photo" src="${e.img}" style="max-width:100%;border-radius:8px;margin-top:8px" onclick="showImg(this.src)">`:''}${role==='manager'?`<br><button class="alt" style="min-height:32px;padding:4px 10px;font-size:12px;margin-top:8px" onclick="delE('${e.id}')">Delete</button>`:''}</div>`).join(''):'<div class="empty">No imaging records yet.</div>')}
+async function saveImg(){const p=P(),g=i=>$('#'+i).value.trim(),f=$('#i_p').files[0];let img='';
+ if(f){try{img=await shrink(f)}catch(e){return alert('Could not read this image.')}}
+ const e={type:'imaging',modality:g('i_m'),imDate:g('i_d'),area:g('i_a'),findings:g('i_f'),impression:g('i_i'),img,note:''};
+ if(!e.area&&!e.findings&&!e.impression&&!img)return alert('Add the area, findings, impression or a photo.');
+ const id=uid();db.entries[id]={...e,id,pid:p.id,doctor:doc,ts:Date.now()};p.upd=Date.now();we(db.entries[id]);wp(p);aud('entry_imaging','patient:'+p.id,e.modality);go('file',null,'im')}
+function showImg(src){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;display:flex;align-items:center;justify-content:center;padding:10px';d.innerHTML=`<img alt="Imaging photo" src="${src}" style="max-width:100%;max-height:100%">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+function delE(id){if(confirm('Delete this entry for everyone? This cannot be undone.')){deleteDoc(D('entries',id)).catch(werr);aud('entry_delete','entry:'+id,'')}}
+function delP(id){const p=db.patients[id];if(!confirm('Delete '+p.name+' and all their entries for everyone? This cannot be undone.'))return;const b=writeBatch(fs);ents(id).forEach(e=>b.delete(D('entries',e.id)));b.delete(D('patients',id));b.commit().catch(werr);aud('patient_delete','patient:'+id,p.name);go('list')}
+const FD={alerts:1,hx:1,img:1,pf:1,ho:1,pr:1,bill:0,fin:0,comm:0};
+const FL={alerts:'Package alerts (sessions left)',hx:'Medical history',img:'Imaging',pf:'Patient preferences',ho:'Home program',pr:'Progress charts',bill:'Billing and payments',fin:'Finance (income, expenses, net profit)',comm:'Doctor commissions'};
+const TF={im:'img',pf:'pf',ho:'ho',pr:'pr',bl:'bill'};
+const feat=k=>{const f=db.feat;return f&&f[k]!==undefined?!!f[k]:!!FD[k]};
+function featCard(){return `<div class="card" style="border-top:5px solid #35525C"><h3>Features</h3><p class="muted">Switch on only what this center wants to use. A feature that is off is hidden for everyone. Its data is not deleted.</p>${Object.keys(FL).map(k=>`<label class="ex" style="margin:0;color:var(--ink);font-size:15px"><input type="checkbox" id="ft_${k}" ${feat(k)?'checked':''}><span>${esc(FL[k])}</span></label>`).join('')}<button class="full" onclick="saveFeat()">Save features</button></div>`}
+function saveFeat(){const o={};Object.keys(FL).forEach(k=>o[k]=$('#ft_'+k).checked);o.upd=Date.now();db.feat=o;setDoc(D('settings','features'),o).catch(werr);aud('features_save','settings','');alert('Saved');render()}
+const fm=n=>Number(n||0).toLocaleString('en-US');
+const ym=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const ymd=t=>{const d=new Date(t);return ym(t)+'-'+String(d.getDate()).padStart(2,'0')};
+const sumA=L=>L.reduce((a,x)=>a+(+x.amount||0),0);
+const doneOf=p=>p.done!=null?p.done:ents(p.id).filter(isSess).length;
+const left=p=>(p.total||0)-doneOf(p);
+const alertTag=p=>{if(!feat('alerts')||!(p.total>0))return '';const l=left(p);return l<=0?'<span class="tag ro">Package finished</span>':l<=2?`<span class="tag am">${l} session${l>1?'s':''} left</span>`:''};
+function renewCard(){if(!feat('alerts'))return '';const L=Object.values(db.patients).filter(p=>p.total>0&&left(p)<=2).sort((a,b)=>left(a)-left(b));return L.length?`<div class="card" style="border-top:5px solid var(--amber)"><h3>Packages ending soon</h3>${L.map(p=>`<button class="pt" onclick="go('file','${p.id}','ov')"><b>${esc(p.name)}</b><small>${esc(p.phone||'')}</small>${alertTag(p)}</button>`).join('')}</div>`:''}
+function syncDone(p){p.done=ents(p.id).filter(isSess).length}
+function recalc(){let n=0;Object.values(db.patients).forEach(p=>{const d=ents(p.id).filter(isSess).length;if(p.done!==d){p.done=d;wp(p);n++}});alert('Updated '+n+' patients.')}
+function bill(){const p=P(),b=db.bill[p.id]||{},pays=Object.values(db.pay).filter(x=>x.pid===p.id).sort((a,c)=>c.ts-a.ts),paid=sumA(pays),price=+b.price||0,rem=price-paid;
+ return `<div class="card" style="border-top:5px solid #2E7D4F"><h3>Package and payments</h3>
+ <div class="row"><div><label>Package price (EGP)</label><input id="b_p" inputmode="decimal" value="${price||''}"></div><div><label>Sessions in package</label><input id="b_s" inputmode="numeric" value="${p.total||''}"></div></div>
+ <button class="full alt" onclick="saveBill()">Save package</button>
+ <p style="margin-top:12px"><span class="tag te">Price ${fm(price)}</span><span class="tag gr">Paid ${fm(paid)}</span><span class="tag ${rem>0?'am':'gr'}">Balance ${fm(rem)}</span>${alertTag(p)}</p></div>
+ <div class="card"><h3>Record a payment</h3><div class="row"><div><label>Amount (EGP)</label><input id="y_a" inputmode="decimal"></div><div><label>Method</label><select id="y_m">${so('Cash',['Cash','InstaPay','Vodafone Cash','Visa','Insurance'])}</select></div></div><label>Note</label><input id="y_n"><button class="full" onclick="addPay()">Save payment</button></div>
+ <h3 style="margin:6px 2px 10px">Payment history</h3>${pays.length?pays.map(x=>`<div class="card"><b>${fm(x.amount)} EGP</b> <span class="tag vi">${esc(x.method)}</span><br><span class="muted">${fmt(x.ts)} · ${esc(x.by)}${x.note?' · '+esc(x.note):''}</span>${role==='manager'?`<br><button class="alt" style="min-height:32px;padding:4px 10px;font-size:12px;margin-top:6px" onclick="delPay('${x.id}')">Delete</button>`:''}</div>`).join(''):'<div class="empty">No payments yet.</div>'}`}
+function saveBill(){const p=P(),pr=+$('#b_p').value||0,n=+$('#b_s').value||0,b={pid:p.id,price:pr,upd:Date.now(),by:doc};db.bill[p.id]=b;setDoc(D('billing',p.id),b).catch(werr);if(n!==(p.total||0)){p.total=n;p.upd=Date.now();wp(p)}aud('package_save','patient:'+p.id,pr+' / '+n+' sessions');render()}
+function addPay(){const p=P(),a=+$('#y_a').value;if(!(a>0))return alert('Enter the amount.');const id=uid(),r={id,pid:p.id,amount:a,method:$('#y_m').value,note:$('#y_n').value.trim(),ts:Date.now(),by:doc};db.pay[id]=r;setDoc(D('payments',id),r).catch(werr);aud('payment_add','patient:'+p.id,a+' '+r.method);render()}
+function delPay(id){if(!confirm('Delete this payment?'))return;delete db.pay[id];deleteDoc(D('payments',id)).catch(werr);aud('payment_delete','payment:'+id,'');render()}
+function addExp(){const a=+$('#x_a').value;if(!(a>0))return alert('Enter the amount.');const id=uid(),d=$('#x_d').value,r={id,amount:a,cat:$('#x_c').value,note:$('#x_n').value.trim(),ts:d?new Date(d+'T12:00:00').getTime():Date.now(),by:doc};db.exp[id]=r;setDoc(D('expenses',id),r).catch(werr);aud('expense_add','expense',a+' '+r.cat);render()}
+function delExp(id){if(!confirm('Delete this expense?'))return;delete db.exp[id];deleteDoc(D('expenses',id)).catch(werr);aud('expense_delete','expense:'+id,'');render()}
+const dlist=()=>Object.values(db.staff).filter(x=>x.role==='doctor'||x.role==='manager').sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+function saveComm(){const rates={};dlist().forEach((d,i)=>{rates[d.name]={mode:$('#c'+i+'m').value,s:+$('#c'+i+'s').value||0,a:+$('#c'+i+'a').value||0}});const o={rates,sessionPrice:+$('#c_sp').value||0,assessPrice:+$('#c_ap').value||0,upd:Date.now()};db.comm=o;setDoc(D('settings','commission'),o).catch(werr);aud('commission_save','settings','');alert('Saved')}
+function commCalc(m){const K=db.comm||{},R=K.rates||{},out={};
+ Object.values(db.entries).filter(e=>ym(e.ts)===m&&(e.type==='assess'||e.type==='reassess'||isSess(e))).forEach(e=>{const d=out[e.doctor]=out[e.doctor]||{a:0,s:0,c:0},r=R[e.doctor]||{mode:'fixed',s:0,a:0},isA=e.type!=='session';if(isA)d.a++;else d.s++;
+  const rate=+(isA?r.a:r.s)||0;if(r.mode==='fixed')d.c+=rate;else{let val=0;if(isA)val=+K.assessPrice||0;else{const p=db.patients[e.pid],b=db.bill[e.pid];val=b&&b.price&&p&&p.total?b.price/p.total:(+K.sessionPrice||0)}d.c+=val*rate/100}});
+ return out}
+function fin(){if(role!=='manager')return '<div class="card"><p class="muted">For managers only.</p></div>';
+ const m=S.fm||ym(Date.now()),tk=day(Date.now()),P1=Object.values(db.pay),E1=Object.values(db.exp);
+ const pm=P1.filter(x=>ym(x.ts)===m),em=E1.filter(x=>ym(x.ts)===m),pt=P1.filter(x=>day(x.ts)===tk),et=E1.filter(x=>day(x.ts)===tk);
+ const inc=sumA(pm),out=sumA(em),cm=commCalc(m),tc=Object.values(cm).reduce((a,x)=>a+x.c,0),meth={};pm.forEach(x=>meth[x.method]=(meth[x.method]||0)+x.amount);
+ const docs=dlist(),R=(db.comm&&db.comm.rates)||{};
+ return `<h2 style="margin:4px 2px 12px">Finance</h2>${!feat('fin')&&!feat('comm')?'<div class="card"><p class="muted">Turn on Finance or Commissions in Settings > Features to use this screen.</p></div>':''}${feat('fin')?`
+ <div class="card" style="border-top:5px solid #8A3B6B"><h3>Today</h3><span class="tag gr">Income ${fm(sumA(pt))}</span><span class="tag am">Expenses ${fm(sumA(et))}</span><span class="tag vi">Net ${fm(sumA(pt)-sumA(et))}</span></div>
+ <div class="card"><h3>Month</h3><input type="month" value="${m}" onchange="S.fm=this.value;render()"><p style="margin-top:10px"><span class="tag gr">Income ${fm(inc)}</span><span class="tag am">Expenses ${fm(out)}</span><span class="tag vi">Net ${fm(inc-out)}</span></p><p class="muted">Net after doctor commissions: <b>${fm(inc-out-tc)}</b> EGP</p>${Object.entries(meth).map(([k,v])=>`<span class="tag te">${esc(k)} ${fm(v)}</span>`).join('')}</div>
+ <div class="card"><h3>Expenses</h3><div class="row"><div><label>Amount (EGP)</label><input id="x_a" inputmode="decimal"></div><div><label>Date</label><input id="x_d" type="date" value="${ymd(Date.now())}"></div></div><label>Category</label><select id="x_c">${so('Supplies',['Rent','Salaries','Supplies','Utilities','Maintenance','Marketing','Other'])}</select><label>Note</label><input id="x_n"><button class="full" onclick="addExp()">Add expense</button>
+ ${em.sort((a,b)=>b.ts-a.ts).map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${fm(x.amount)}</b> <span class="tag am">${esc(x.cat)}</span> <span class="muted">${new Date(x.ts).toLocaleDateString()} ${esc(x.note||'')}</span> <button class="alt" style="min-height:30px;padding:3px 9px;font-size:12px" onclick="delExp('${x.id}')">Delete</button></div>`).join('')}</div>
+ `:''}${feat('comm')?`<div class="card" style="border-top:5px solid var(--vio)"><h3>Doctor commission</h3><p class="muted">Fixed: an amount per item. Percent: a share of the session or assessment value.</p>
+ <div class="row"><div><label>Default session value</label><input id="c_sp" inputmode="decimal" value="${(db.comm&&db.comm.sessionPrice)||''}"></div><div><label>Assessment value</label><input id="c_ap" inputmode="decimal" value="${(db.comm&&db.comm.assessPrice)||''}"></div></div>
+ ${docs.map((d,i)=>{const r=R[d.name]||{mode:'fixed',s:'',a:''};return `<div style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><b>${esc(d.name)}</b><div class="row"><div><label>Type</label><select id="c${i}m"><option value="fixed"${r.mode==='fixed'?' selected':''}>Fixed</option><option value="percent"${r.mode==='percent'?' selected':''}>Percent</option></select></div><div><label>Per session</label><input id="c${i}s" inputmode="decimal" value="${r.s}"></div><div><label>Per assessment</label><input id="c${i}a" inputmode="decimal" value="${r.a}"></div></div></div>`}).join('')}
+ <button class="full" onclick="saveComm()">Save commission settings</button></div>
+ <div class="card"><h3>Monthly summary (${m})</h3>${Object.keys(cm).length?Object.entries(cm).map(([k,v])=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(k)}</b><br><span class="tag te">Assessments ${v.a}</span><span class="tag te">Sessions ${v.s}</span><span class="tag vi">Commission ${fm(v.c)}</span></div>`).join('')+`<p style="margin-top:10px"><b>Total commission: ${fm(tc)} EGP</b></p>`:'<p class="muted">No assessments or sessions this month.</p>'}</div>`:''}`}
 function plan(){const p=P(),f=prof(p);if(!f)return `<div class="card"><p class="muted">Select a region and diagnosis in Overview to see suggestions.</p></div>`;
  const S2=secs(p),all=S2.flatMap(x=>x[1]),done=all.filter(x=>p.prog[x]).length;let k=0;
  const row=x=>{const i=k++;return `<label class="ex ${p.prog[x]?'done':''}" style="margin:0;color:var(--ink);font-size:15px"><input type="checkbox" ${p.prog[x]?'checked':''} onchange="tick(${i})"><span>${esc(x)}</span>${p.prog[x]?'<span style="margin-left:auto">✅</span>':''}</label>`};
@@ -294,18 +400,55 @@ function home(){const p=P(),xs=exX(p).filter(x=>p.prog[x]);if(!xs.length)return 
  window._h=txt;return `<div class="card" style="border-top:5px solid var(--rose)"><h3>Home program</h3><textarea id="ht" style="min-height:220px">${esc(txt)}</textarea><div class="row"><button class="full" onclick="shareH()">Share</button><button class="full alt" onclick="navigator.clipboard.writeText($('#ht').value);alert('Copied')">Copy</button></div></div>`}
 function shareH(){const t=$('#ht').value;if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard.writeText(t);alert('Copied')}}
 /* TODAY */
-function today(){const es=Object.values(db.entries).filter(e=>day(e.ts)===day(Date.now())).sort((a,b)=>b.ts-a.ts),by={};es.forEach(e=>by[e.doctor]=(by[e.doctor]||0)+1);
- return `<div class="card"><h3>Today's activity</h3>${Object.entries(by).map(([d,c])=>`<span class="tag te">Dr. ${esc(d)}: ${c}</span>`).join('')||'<p class="muted">Nothing recorded today.</p>'}</div>`+es.map(e=>`<button class="pt" onclick="go('file','${e.pid}','ov')"><b>${esc(db.patients[e.pid]?.name||'?')}</b><small>${e.type==='session'?'Session':e.type==='assess'?'Assessment':'Re-assessment'} · Dr. ${esc(e.doctor)} · ${fmt(e.ts)}</small></button>`).join('')}
+function today(){if(role==='reception')return `<div class="card"><p class="muted">Appointments and check-in will appear here.</p></div>`.replace(/^/,()=>renewCard());const es=Object.values(db.entries).filter(e=>day(e.ts)===day(Date.now())).sort((a,b)=>b.ts-a.ts),by={};es.forEach(e=>by[e.doctor]=(by[e.doctor]||0)+1);
+ return renewCard()+`<div class="card"><h3>Today's activity</h3>${Object.entries(by).map(([d,c])=>`<span class="tag te">Dr. ${esc(d)}: ${c}</span>`).join('')||'<p class="muted">Nothing recorded today.</p>'}</div>`+es.map(e=>`<button class="pt" onclick="go('file','${e.pid}','ov')"><b>${esc(db.patients[e.pid]?.name||'?')}</b><small>${tl(e)} · Dr. ${esc(e.doctor)} · ${fmt(e.ts)}</small></button>`).join('')}
 /* SETTINGS */
 const msg=e=>({'auth/invalid-credential':'Wrong email or password.','auth/invalid-email':'This email is not valid.','auth/email-already-in-use':'This email already has an account.','auth/weak-password':'Password must be 6 or more characters.','auth/network-request-failed':'No internet. Connect and try again.','permission-denied':'Not allowed for this account.'}[e.code]||('Something went wrong: '+(e.code||e.message)));
-function sync(){const busy=pend.p||pend.e,st=Object.values(db.staff).sort((a,b)=>(a.ts||0)-(b.ts||0));
- return `<div class="card" style="border-top:5px solid var(--teal)"><h3>Sync</h3><p class="muted">Whatever you save is kept on this phone first, then sent to the center account when there is internet. Other doctors receive it automatically.</p><span class="tag ${busy?'am':'gr'}">${busy?'Waiting for internet':'Everything is saved to the cloud'}</span></div>
- <div class="card"><h3>Backup file</h3><p class="muted">Download a copy of all patients and entries, and keep it somewhere safe.</p><button class="full alt" onclick="exp()">Export backup</button><p class="muted">Last export: ${db.lastExport?fmt(db.lastExport):'never'} · ${Object.keys(db.patients).length} patients · ${Object.keys(db.entries).length} entries</p></div>`+
- (role==='manager'?`<div class="card" style="border-top:5px solid var(--vio)"><h3>Team</h3>${st.map(x=>`<span class="tag ${x.role==='manager'?'vi':'te'}">${esc(x.name)} · ${x.role}</span>`).join('')}
- <label>Add a doctor</label><input id="tn" placeholder="Name"><label>Email</label><input id="te" type="email"><label>Temporary password (6+ characters)</label><input id="tp"><button class="full" onclick="addStaff()">Create doctor account</button><p class="muted">Needs internet. Give the doctor the email and password.</p></div>`:`<div class="card"><p class="muted">Signed in as ${esc(user?.email)}</p></div>`)}
-async function exp(){db.lastExport=Date.now();save();const n=`pt-backup-${new Date().toISOString().slice(0,10)}.json`,f=new File([JSON.stringify({patients:db.patients,entries:db.entries})],n,{type:'application/json'});
+function subEnd(){const v=db.sub&&db.sub.subscriptionEnd;if(!v)return null;if(v.toDate)return v.toDate();if(typeof v==='string'){const d=new Date(v+'T23:59:59');return isNaN(d)?null:d}if(typeof v==='number')return new Date(v);return null}
+const locked=()=>{const e=subEnd();return !!e&&Date.now()>e.getTime()};
+function banner(){const e=subEnd();if(!e)return '';const d=Math.ceil((e.getTime()-Date.now())/864e5);return d>0&&d<=3?`<div class="warn" style="margin:10px 14px 0;font-size:12px">Your subscription ends in ${d} day${d>1?'s':''} (${e.toLocaleDateString()}). Please renew to avoid interruption.</div>`:''}
+function lockScreen(){const wa=String(CFG.whatsapp||'').replace(/\D/g,'');return `<div class="card" style="text-align:center;margin-top:30px"><h2 style="margin-bottom:8px">Subscription expired</h2><p>Subscription expired. Please renew via InstaPay/Vodafone Cash and send confirmation on WhatsApp to reactivate.</p><p class="muted">Your patient data is safe and will be available again once the subscription is renewed.</p>${wa?`<a class="btnlink" href="https://wa.me/${wa}?text=${encodeURIComponent('Hello, I would like to renew the subscription for '+CFG.centerName)}" target="_blank" rel="noopener">Message support on WhatsApp</a>`:''}<button class="full alt" onclick="doOut()">Sign out</button></div>`}
+const aud=(action,target,details)=>{if(!user||!doc)return Promise.resolve();const id=uid();return setDoc(D('auditLogs',id),{id,ts:Date.now(),uid:user.uid,name:doc,role,action,target:target||'',details:String(details||'')}).catch(()=>{})};
+async function showAudit(){const box=$('#audbox');box.innerHTML='<p class="muted">Loading…</p>';try{const sn=await getDocs(query(C('auditLogs'),orderBy('ts','desc'),limit(100)));box.innerHTML=sn.empty?'<p class="muted">No activity yet.</p>':sn.docs.map(d=>{const a=d.data();return `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(a.name)}</b> <span class="tag te">${esc(a.role)}</span> ${esc(a.action)}<br><span class="muted">${esc(a.target)} ${esc(a.details)} · ${fmt(a.ts)}</span></div>`}).join('')}catch(e){box.innerHTML='<p class="muted">Could not load. Check your internet connection.</p>'}}
+function modal(h){closeModal();const d=document.createElement('div');d.id='modalw';d.style.cssText='position:fixed;inset:0;background:rgba(18,48,58,.6);z-index:80;display:flex;align-items:center;justify-content:center;padding:14px';d.innerHTML=`<div class="card" style="width:min(380px,100%);margin:0">${h}</div>`;document.body.appendChild(d)}
+function closeModal(){const d=document.getElementById('modalw');if(d)d.remove()}
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function askPin(title,noCancel){return new Promise(res=>{let v='';const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(18,48,58,.95);z-index:90;display:flex;align-items:center;justify-content:center';
+ const draw=()=>{d.innerHTML=`<div style="background:#fff;border-radius:18px;padding:20px;width:min(320px,92vw);text-align:center"><h3>${esc(title)}</h3><div style="font-size:30px;letter-spacing:12px;margin:12px 0;min-height:42px" aria-live="polite">${'●'.repeat(v.length)}${'○'.repeat(4-v.length)}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(k=>`<button data-k="${k}" class="alt" style="font-size:22px;min-height:56px" aria-label="${k==='⌫'?'Backspace':k==='C'?'Clear':k}">${k}</button>`).join('')}</div>${noCancel?'':'<button data-k="x" class="alt" style="margin-top:12px;width:100%">Cancel</button>'}</div>`;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='x'){d.remove();return res(null)}if(k==='C')v='';else if(k==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=k;if(v.length===4){d.remove();return res(v)}draw()})};
+ draw();document.body.appendChild(d)})}
+let idleT=null,locking=false;
+const bump=()=>{clearTimeout(idleT);if(user&&db.staff[user.uid]?.pinHash)idleT=setTimeout(()=>{if(!locking)lockNow()},300000)};
+['click','keydown','touchstart'].forEach(ev=>addEventListener(ev,bump,{passive:true}));
+async function lockNow(){const me=db.staff[user?.uid];if(!me||!me.pinHash)return alert('Set your 4-digit PIN first (Settings > Security).');if(locking)return;locking=true;aud('lock','self','');
+ for(;;){const p=await askPin('Locked. Enter your PIN',true);if(p&&(await sha(user.uid+p))===me.pinHash)break;alert('Wrong PIN')}locking=false;bump()}
+async function setPin(){const a=await askPin('Choose a 4-digit PIN');if(a===null)return;const b=await askPin('Confirm your PIN');if(b===null)return;if(a!==b)return alert('The PINs do not match.');await setDoc(D('staff',user.uid),{pinHash:await sha(user.uid+a)},{merge:true}).catch(werr);aud('pin_set','self','');alert('PIN saved.')}
+async function switchDoc(){const me=db.staff[user?.uid];if(!me||!me.pinHash)return alert('Set a 4-digit PIN in Settings before switching doctors.');
+ const p=await askPin('Enter your PIN to switch doctor');if(p===null)return;if(await sha(user.uid+p)!==me.pinHash)return alert('Wrong PIN');
+ await Promise.race([aud('switch_doctor','self',''),new Promise(r=>setTimeout(r,1500))]);await doOut()}
+function approve(id){const e=db.entries[id];setDoc(D('entries',id),{approval:'approved',approvedBy:doc,approvedAt:Date.now()},{merge:true}).catch(werr);aud('entry_approve','entry:'+id,'');if(e){e.approval='approved';const p=db.patients[e.pid];if(p){syncDone(p);p.upd=Date.now();wp(p)}}}
+function sync(){const busy=pend.p||pend.e,st=Object.values(db.staff).sort((a,b)=>(a.ts||0)-(b.ts||0)),me=db.staff[user?.uid]||{},e=subEnd();
+ return `<div class="card" style="border-top:5px solid var(--teal)"><h3>Sync</h3><p class="muted">Whatever you save is kept on this phone first, then sent to the center account when there is internet. Other staff receive it automatically.</p><span class="tag ${busy?'am':'gr'}">${busy?'Waiting for internet':'Everything is saved to the cloud'}</span></div>
+ <div class="card" style="border-top:5px solid var(--vio)"><h3>Security</h3><p class="muted">${me.pinHash?'Your PIN is set. The screen locks after 5 minutes without use.':'Set a 4-digit PIN. It is needed to lock the screen and to switch doctors.'}</p><div class="row"><button class="alt" onclick="setPin()">${me.pinHash?'Change PIN':'Set PIN'}</button><button onclick="lockNow()">Lock now</button></div></div>`+
+ (role==='manager'?`${featCard()}${feat('alerts')?`<div class="card"><h3>Package counters</h3><p class="muted">Run once after this update so the sessions-left alerts are correct everywhere.</p><button class="full alt" onclick="recalc()">Recalculate counters</button></div>`:''}<div class="card"><h3>Subscription</h3><p class="muted">${e?'Active until '+e.toLocaleDateString()+'.':'No expiry date is set.'} Renewals are handled by your service provider.</p></div>
+ <div class="card"><h3>Backup</h3><p class="muted">Export a copy of all patients and entries, or restore from a backup file.</p><button class="full alt" onclick="exp()">Export backup</button><input type="file" id="impf" accept=".json" style="display:none" onchange="impPick(this)"><button class="full alt" onclick="$('#impf').click()">Import backup</button><p class="muted">Last export: ${db.lastExport?fmt(db.lastExport):'never'} · ${Object.keys(db.patients).length} patients · ${Object.keys(db.entries).length} entries</p></div>
+ <div class="card" style="border-top:5px solid var(--vio)"><h3>Team</h3>${st.map(x=>`<span class="tag ${x.role==='manager'?'vi':'te'}">${esc(x.name)} · ${esc(x.role)}</span>`).join('')}
+ <label>Add a team member</label><input id="tn" placeholder="Name"><label>Role</label><select id="tr"><option value="doctor">Doctor</option><option value="trainee">Trainee / Intern</option><option value="reception">Reception</option><option value="manager">Manager</option></select><label>Email</label><input id="te" type="email"><label>Temporary password (6+ characters)</label><input id="tp"><button class="full" onclick="addStaff()">Create account</button><p class="muted">Needs internet. Give them the email and password.</p></div>
+ <div class="card"><h3>Audit log</h3><button class="full alt" onclick="showAudit()">Show recent activity</button><div id="audbox"></div></div>`:`<div class="card"><p class="muted">Signed in as ${esc(user?.email)} (${esc(RL[role]||role)})</p></div>`)}
+async function exp(){if(role!=='manager')return;db.lastExport=Date.now();save();const n=`pt-backup-${new Date().toISOString().slice(0,10)}.json`,f=new File([JSON.stringify({format:'ptcenter-backup',version:1,exportedAt:Date.now(),center:CFG.centerName,patients:db.patients,entries:db.entries})],n,{type:'application/json'});aud('backup_export','center',n);
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:n});return render()}catch(e){}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();render()}
+let impData=null;
+function impPick(el){const f=el.files[0];el.value='';if(!f)return;const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(r.result)}catch(e){return alert('This file is not valid JSON.')}
+ const Pp=o&&o.patients,E=o&&o.entries;if(!Pp||typeof Pp!=='object'||!E||typeof E!=='object')return alert('This does not look like a PT Center backup.');
+ const ps=Object.values(Pp).filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'),es=Object.values(E).filter(x=>x&&typeof x.id==='string'&&typeof x.pid==='string'&&typeof x.type==='string'&&typeof x.ts==='number');
+ if(!ps.length&&!es.length)return alert('The backup has no valid patients or entries.');
+ impData={ps,es};modal(`<h3>Restore this backup?</h3><p class="muted">The file has <b>${ps.length}</b> patients and <b>${es.length}</b> entries. They will be merged into the cloud: missing items are added, newer patient details replace older ones, and nothing is deleted.</p><div class="row"><button class="alt" onclick="closeModal()">Cancel</button><button onclick="doImport()">Restore</button></div>`)};r.readAsText(f)}
+async function doImport(){closeModal();const {ps,es}=impData,ops=[];let np=0,ne=0;
+ ps.forEach(p=>{const q=db.patients[p.id];if(!q||(p.upd||0)>(q.upd||0)){ops.push(b=>b.set(D('patients',p.id),p));np++}});
+ es.forEach(e=>{if(!db.entries[e.id]){ops.push(b=>b.set(D('entries',e.id),e));ne++}});
+ try{for(let i=0;i<ops.length;i+=400){const b=writeBatch(fs);ops.slice(i,i+400).forEach(f=>f(b));await b.commit()}}catch(err){return alert(msg(err))}
+ aud('backup_import','center',np+' patients, '+ne+' entries');alert('Restored: '+np+' patients added or updated, '+ne+' entries added.')}
 async function doIn(){try{await signInWithEmailAndPassword(auth,$('#em').value.trim(),$('#pw').value)}catch(e){alert(msg(e))}}
 async function doOut(){try{await signOut(auth)}catch(e){}}
 async function doSetup(){const n=$('#sn').value.trim(),e=$('#se').value.trim(),p=$('#sp').value;if(!n||!e||p.length<6)return alert('Enter your name, email, and a password of 6 or more characters.');
@@ -313,18 +456,23 @@ async function doSetup(){const n=$('#sn').value.trim(),e=$('#se').value.trim(),p
  try{const b=writeBatch(fs);b.set(D('meta','init'),{by:c.user.uid,ts:Date.now()});b.set(D('staff',c.user.uid),{name:n,role:'manager',email:e,ts:Date.now()});await b.commit()}catch(err){settingUp=false;alert('The center is already set up. Ask the manager to add you.');await enter(c.user);return}
  settingUp=false;await enter(c.user)}
 async function addStaff(){const n=$('#tn').value.trim(),e=$('#te').value.trim(),p=$('#tp').value;if(!n||!e||p.length<6)return alert('Enter a name, an email, and a password of 6 or more characters.');
- try{const a2=getAuth(initializeApp(cfg,'sec'+Date.now()));const c=await createUserWithEmailAndPassword(a2,e,p);await setDoc(D('staff',c.user.uid),{name:n,role:'doctor',email:e,ts:Date.now()});await signOut(a2);alert('Added Dr. '+n+'.');render()}catch(err){alert(msg(err))}}
+ try{const a2=getAuth(initializeApp(cfg,'sec'+Date.now()));const c=await createUserWithEmailAndPassword(a2,e,p);await setDoc(D('staff',c.user.uid),{name:n,role:$('#tr').value,email:e,ts:Date.now()});await signOut(a2);aud('staff_add','staff',n+' ('+$('#tr').value+')');alert('Added '+n+'.');render()}catch(err){alert(msg(err))}}
 const fixP=x=>{if(x.dx&&x.dx!=='Other'&&!(REG[x.region]&&REG[x.region].dx[x.dx]))x.region=Object.keys(REG).find(k=>REG[k].dx[x.dx])||x.region;if(!REG[x.region])x.region='';return x};
 function stop(){unsub.forEach(f=>f());unsub=[]}
 function soft(){hdr();const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&S.v!=='search')return;render()}
 function listen(){stop();const er=e=>console.error(e);
- unsub=[onSnapshot(C('patients'),s=>{db.patients={};s.forEach(d=>db.patients[d.id]=fixP(d.data()));pend.p=s.metadata.hasPendingWrites;soft()},er),
- onSnapshot(C('entries'),s=>{db.entries={};s.forEach(d=>db.entries[d.id]=d.data());pend.e=s.metadata.hasPendingWrites;soft()},er),
- onSnapshot(C('staff'),s=>{db.staff={};s.forEach(d=>db.staff[d.id]=d.data());soft()},er)]}
-async function enter(u){user=u;const r=D('staff',u.uid);let s;try{s=await getDoc(r)}catch(e){try{s=await getDocFromCache(r)}catch(e2){}}
- if(s&&s.exists()){doc=s.data().name;role=s.data().role;AS='in';S.v='menu';listen()}else{AS='nolink'}render()}
-onAuthStateChanged(auth,u=>{if(settingUp)return;if(!u){stop();doc=null;role=null;user=null;AS='out';db.patients={};db.entries={};render()}else enter(u)});
+ unsub=[onSnapshot(C('patients'),sn=>{db.patients={};sn.forEach(d=>db.patients[d.id]=fixP(d.data()));pend.p=sn.metadata.hasPendingWrites;soft()},er),
+ onSnapshot(D('settings','subscription'),sn=>{db.sub=sn.exists()?sn.data():null;soft()},er),
+ onSnapshot(C('staff'),sn=>{db.staff={};sn.forEach(d=>db.staff[d.id]=d.data());soft()},er)];
+ if(role!=='reception')unsub.push(onSnapshot(C('entries'),sn=>{db.entries={};sn.forEach(d=>db.entries[d.id]=d.data());pend.e=sn.metadata.hasPendingWrites;soft()},er))}
+function listenMore(){const er=e=>console.error(e),mp=(n,k)=>onSnapshot(C(n),sn=>{db[k]={};sn.forEach(d=>db[k][d.id]=d.data());soft()},er);
+ unsub.push(onSnapshot(D('settings','features'),sn=>{db.feat=sn.exists()?sn.data():null;soft()},er));
+ if(role==='manager'||role==='reception')unsub.push(mp('payments','pay'),mp('billing','bill'));
+ if(role==='manager')unsub.push(mp('expenses','exp'),onSnapshot(D('settings','commission'),sn=>{db.comm=sn.exists()?sn.data():null;soft()},er))}
+async function enter(u){user=u;const r=D('staff',u.uid);let sn;try{sn=await getDoc(r)}catch(e){try{sn=await getDocFromCache(r)}catch(e2){}}
+ if(sn&&sn.exists()){const d=sn.data();doc=d.name;role=TABS[d.role]?d.role:'doctor';AS='in';S.v='menu';listen();listenMore();aud('sign_in','self','');bump()}else{AS='nolink'}render()}
+onAuthStateChanged(auth,u=>{if(settingUp)return;if(!u){stop();doc=null;role=null;user=null;AS='out';db.patients={};db.entries={};db.pay={};db.bill={};db.exp={};db.comm=null;db.feat=null;db.sub=null;render()}else enter(u)});
 addEventListener('online',hdr);addEventListener('offline',hdr);
-Object.assign(window,{togDx,go,savePt,dxOpts,saveE,tick,addX,shareH,exp,doIn,doOut,doSetup,addStaff,S,render,$});
+Object.assign(window,{saveFeat,saveBill,addPay,delPay,addExp,delExp,saveComm,recalc,saveHist,switchDoc,lockNow,setPin,impPick,doImport,closeModal,approve,showAudit,savePref,saveImg,showImg,delE,delP,togDx,go,savePt,dxOpts,saveE,tick,addX,shareH,exp,doIn,doOut,doSetup,addStaff,S,render,$});
 render();
 </script></body></html>
